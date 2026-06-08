@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DELTARUNE — Tributo al juego de Toby Fox</title>
+<meta name="description" content="Página tributo a DELTARUNE, el RPG episódico creado por Toby Fox. Personajes, capítulos y todo sobre el mundo de los Dark Worlds." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#000;
+    --blue:#004FDE;
+    --blue-dark:#001F7E;
+    --blue-light:#3d83ff;
+    --yellow:#FFE860;
+    --red:#ff3b3b;
+    --text:#fff;
+    --muted:#9aa3c7;
+    --border: rgba(0,79,222,0.55);
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family: 'VT323', ui-monospace, 'Courier New', monospace;
+    background: #000;
+    color: var(--text);
+    overflow-x:hidden;
+    line-height:1.5;
+    font-size:20px;
+    image-rendering: pixelated;
+  }
+  .pixel{ font-family: 'Press Start 2P', monospace; line-height:1.6; letter-spacing:1px; }
+
+  /* Pure black bg with subtle blue particles */
+  canvas#particles{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  main, nav, footer{ position:relative; z-index:2; }
+
+  /* Nav */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; justify-content:center; align-items:center; gap:36px;
+    padding:18px 24px;
+    background: rgba(0,0,0,0.85);
+    border-bottom:2px solid var(--blue);
+    backdrop-filter: blur(6px);
+  }
+  nav a{
+    color:#fff; text-decoration:none;
+    font-family:'Press Start 2P', monospace; font-size:11px;
+    letter-spacing:2px; text-transform:uppercase;
+    transition: color .2s, text-shadow .2s;
+    text-shadow: 2px 2px 0 var(--blue-dark);
+  }
+  nav a:hover{ color: var(--yellow); }
+
+  /* Hero */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:120px 24px 60px; position:relative;
+  }
+  .hero .logo-img{
+    width: min(720px, 90vw);
+    height:auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 18px rgba(0,79,222,0.7));
+    animation: fadeIn 1s ease-out;
+  }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+  .hero .chapters-tag{
+    margin-top:30px;
+    font-family:'Press Start 2P', monospace;
+    font-size: clamp(18px, 3vw, 32px);
+    color:#fff;
+    text-shadow: 3px 3px 0 var(--blue-dark);
+    animation: fadeIn 1.2s ease-out;
+  }
+  .hero .cta{
+    margin-top:50px; display:flex; gap:18px; flex-wrap:wrap; justify-content:center;
+    animation: fadeIn 1.5s ease-out;
+  }
+  .btn{
+    display:inline-block; padding:16px 26px;
+    font-family:'Press Start 2P', monospace; font-size:11px;
+    letter-spacing:2px; text-transform:uppercase;
+    background:#000; color:#fff;
+    border: 3px solid var(--blue);
+    cursor:pointer; text-decoration:none;
+    transition: all .15s;
+    box-shadow: 4px 4px 0 var(--blue-dark);
+  }
+  .btn:hover{
+    background: var(--blue); color:#fff;
+    border-color: var(--yellow);
+    box-shadow: 4px 4px 0 var(--yellow);
+    transform: translate(-2px,-2px);
+  }
+  .btn.alt{ border-color: var(--yellow); box-shadow: 4px 4px 0 #8a7a30; }
+  .btn.alt:hover{ background: var(--yellow); color:#000; box-shadow: 4px 4px 0 var(--blue); border-color: var(--blue); }
+
+  .scroll-down{
+    position:absolute; bottom:30px; left:50%; transform:translateX(-50%);
+    color: var(--blue-light);
+    font-family:'Press Start 2P', monospace; font-size:10px; letter-spacing:2px;
+    animation: bounce 1.6s infinite;
+  }
+  @keyframes bounce{ 0%,100%{transform:translate(-50%,0);} 50%{transform:translate(-50%,-8px);} }
+
+  /* Sections */
+  section{ padding: 90px 24px; max-width:1180px; margin:0 auto; }
+  .section-title{
+    font-family:'Press Start 2P', monospace;
+    font-size: clamp(20px, 3.4vw, 34px);
+    color:#fff;
+    text-shadow: 3px 3px 0 var(--blue);
+    margin-bottom: 18px;
+    text-transform:uppercase;
+  }
+  .section-sub{
+    color: var(--muted);
+    margin-bottom:46px;
+    max-width:760px;
+    font-size:20px;
+  }
+
+  /* About */
+  .about-grid{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px;
+  }
+  .stat{
+    padding:24px;
+    border: 3px solid var(--blue);
+    background:#000;
+    box-shadow: 5px 5px 0 var(--blue-dark);
+    transition: all .15s;
+  }
+  .stat:hover{
+    border-color: var(--yellow);
+    box-shadow: 5px 5px 0 var(--yellow);
+    transform: translate(-3px,-3px);
+  }
+  .stat .k{ font-family:'Press Start 2P', monospace; font-size:10px; color: var(--blue-light); text-transform:uppercase; }
+  .stat .v{ font-family:'Press Start 2P', monospace; font-size:18px; margin-top:14px; color:#fff; }
+  .stat .d{ font-size:18px; color: var(--muted); margin-top:12px; }
+
+  /* Characters */
+  .chars{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:22px;
+  }
+  .card{
+    position:relative; padding:28px 24px;
+    border: 3px solid var(--accent, var(--blue));
+    background: #000;
+    box-shadow: 6px 6px 0 var(--blue-dark);
+    transition: all .15s;
+  }
+  .card:hover{ transform: translate(-4px,-4px); box-shadow: 6px 6px 0 var(--accent, var(--blue)); }
+  .card .badge{
+    width:56px; height:56px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Press Start 2P', monospace; font-size:22px;
+    background: var(--accent, var(--blue)); color:#000;
+    margin-bottom:18px;
+    box-shadow: 3px 3px 0 #000, 3px 3px 0 2px #fff;
+  }
+  .card h3{ font-family:'Press Start 2P', monospace; font-size:18px; text-transform:uppercase; margin-bottom:8px; color:#fff; }
+  .card .role{
+    font-family:'Press Start 2P', monospace; font-size:9px;
+    color: var(--accent, var(--blue-light));
+    margin-bottom:14px; text-transform:uppercase;
+  }
+  .card p{ color: var(--muted); font-size:19px; }
+
+  /* Chapters */
+  .chapters{ display:flex; flex-direction:column; gap:16px; }
+  .chapter{
+    display:grid; grid-template-columns: 90px 1fr auto; gap:24px; align-items:center;
+    padding:22px 26px;
+    border: 3px solid var(--blue);
+    background:#000;
+    transition: all .15s;
+  }
+  .chapter:hover{
+    border-color: var(--yellow);
+    transform: translateX(8px);
+    box-shadow: -6px 0 0 var(--blue-dark);
+  }
+  .chapter .num{
+    font-family:'Press Start 2P', monospace;
+    font-size:32px; color: var(--blue-light);
+    text-shadow: 3px 3px 0 var(--blue-dark);
+    line-height:1;
+  }
+  .chapter h4{ font-family:'Press Start 2P', monospace; font-size:14px; text-transform:uppercase; margin-bottom:8px; color:#fff; }
+  .chapter p{ color: var(--muted); font-size:18px; }
+  .chapter .status{
+    font-family:'Press Start 2P', monospace; font-size:9px;
+    padding:8px 12px;
+    border: 2px solid var(--yellow); color: var(--yellow);
+    text-transform:uppercase;
+  }
+  .chapter .status.soon{ border-color: var(--red); color: var(--red); }
+
+  /* Footer */
+  footer{
+    padding: 50px 24px 40px; text-align:center;
+    border-top: 3px solid var(--blue);
+    margin-top:40px;
+    background:#000;
+  }
+  footer .links{ display:flex; gap:30px; justify-content:center; flex-wrap:wrap; margin-bottom:24px; }
+  footer a{
+    font-family:'Press Start 2P', monospace; font-size:11px;
+    color:#fff; text-decoration:none;
+    text-shadow: 2px 2px 0 var(--blue-dark);
+  }
+  footer a:hover{ color: var(--yellow); }
+  footer .copy{ color: var(--muted); font-size:18px; }
+  footer .heart{ color: var(--red); }
+
+  /* Scroll reveal */
+  .reveal{ opacity:0; transform: translateY(30px); transition: opacity .7s, transform .7s; }
+  .reveal.visible{ opacity:1; transform:translateY(0); }
+
+  @media (max-width: 640px){
+    nav{ gap:18px; padding:14px 16px; }
+    nav a{ font-size:9px; letter-spacing:1px; }
+    .chapter{ grid-template-columns: 60px 1fr; }
+    .chapter .num{ font-size:24px; }
+    .chapter .status{ grid-column: 1 / -1; justify-self:start; }
+  }
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<nav>
+  <a href="#about">Juego</a>
+  <a href="#characters">Personajes</a>
+  <a href="#chapters">Capítulos</a>
+</nav>
+
+<main>
+<header class="hero">
+  <img class="logo-img" src="https://deltarune.com/assets/images/logo.png" alt="DELTARUNE" />
+  <div class="chapters-tag">Capítulos 1-4</div>
+  <div class="cta">
+    <a class="btn" href="#about">Explorar el juego</a>
+    <a class="btn alt" href="#characters">Conoce a los héroes</a>
+  </div>
+  <div class="scroll-down">▼ Desliza ▼</div>
+</header>
+
+<section id="about" class="reveal">
+  <h2 class="section-title">Sobre el juego</h2>
+  <p class="section-sub">DELTARUNE es un RPG episódico creado por Toby Fox, el aclamado autor de Undertale. Combina exploración, narrativa profunda y un sistema de combate único que mezcla turnos clásicos con esquiva en tiempo real al estilo bullet-hell.</p>
+  <div class="about-grid">
+    <div class="stat">
+      <div class="k">Creador</div>
+      <div class="v">Toby Fox</div>
+      <div class="d">Compositor, programador y diseñador principal del proyecto.</div>
+    </div>
+    <div class="stat">
+      <div class="k">Género</div>
+      <div class="v">RPG por turnos</div>
+      <div class="d">Combate híbrido con esquiva en tiempo real y opciones pacifistas.</div>
+    </div>
+    <div class="stat">
+      <div class="k">Capítulo 1</div>
+      <div class="v">2018</div>
+      <div class="d">Lanzamiento gratuito que conmocionó a la comunidad de Undertale.</div>
+    </div>
+    <div class="stat">
+      <div class="k">Plataformas</div>
+      <div class="v">PC · Switch · PS</div>
+      <div class="d">Disponible en múltiples consolas y ordenadores.</div>
+    </div>
+  </div>
+</section>
+
+<section id="characters" class="reveal">
+  <h2 class="section-title">Personajes</h2>
+  <p class="section-sub">Tres almas elegidas por el destino para sellar las Fuentes Oscuras y evitar el Roaring. Cada uno con su propio corazón, sus dudas y su poder.</p>
+  <div class="chars">
+    <div class="card" style="--accent:#ff3b3b;">
+      <div class="badge">K</div>
+      <h3>Kris</h3>
+      <div class="role">El Héroe Humano</div>
+      <p>Un estudiante silencioso de la pequeña ciudad de Hometown. Su alma roja es la llave que abre los Dark Worlds… aunque algo se agita dentro de su corazón.</p>
+    </div>
+    <div class="card" style="--accent:#a855f7;">
+      <div class="badge">S</div>
+      <h3>Susie</h3>
+      <div class="role">La Princesa Monstruo</div>
+      <p>Ruda, impulsiva y temida en la escuela. Bajo esa coraza esconde una lealtad feroz hacia sus amigos y un hacha que no teme usar.</p>
+    </div>
+    <div class="card" style="--accent:#3d83ff;">
+      <div class="badge">R</div>
+      <h3>Ralsei</h3>
+      <div class="role">El Príncipe de la Oscuridad</div>
+      <p>Amable, sabio y eternamente optimista. Guía al grupo con magia curativa y una fe inquebrantable en el poder de la amistad.</p>
+    </div>
+  </div>
+</section>
+
+<section id="chapters" class="reveal">
+  <h2 class="section-title">Capítulos</h2>
+  <p class="section-sub">La historia se desarrolla a lo largo de varios capítulos, cada uno con un nuevo Dark World, nuevos enemigos y secretos que reconfiguran lo que creías saber.</p>
+  <div class="chapters">
+    <div class="chapter">
+      <div class="num">01</div>
+      <div>
+        <h4>El Mundo Oscuro</h4>
+        <p>Kris y Susie caen al primer Dark World y conocen a Ralsei. La aventura comienza con el Rey de Espadas.</p>
+      </div>
+      <div class="status">Disponible</div>
+    </div>
+    <div class="chapter">
+      <div class="num">02</div>
+      <div>
+        <h4>Cyber World</h4>
+        <p>Una nueva Fuente Oscura se abre en la biblioteca. Reinas, virus y la enigmática Queen toman el escenario.</p>
+      </div>
+      <div class="status">Disponible</div>
+    </div>
+    <div class="chapter">
+      <div class="num">03</div>
+      <div>
+        <h4>El Mundo de la Televisión</h4>
+        <p>Tenna les da la bienvenida a su programa. Drama, concursos y un misterio que pone al equipo a prueba.</p>
+      </div>
+      <div class="status">Disponible</div>
+    </div>
+    <div class="chapter">
+      <div class="num">04</div>
+      <div>
+        <h4>La Iglesia Olvidada</h4>
+        <p>Un nuevo Dark World cargado de fe, ángeles y revelaciones sobre los Roaring que se acercan.</p>
+      </div>
+      <div class="status">Disponible</div>
+    </div>
+    <div class="chapter">
+      <div class="num">05</div>
+      <div>
+        <h4>Por venir…</h4>
+        <p>El equipo continúa expandiendo la historia. El destino de Kris aún no está escrito.</p>
+      </div>
+      <div class="status soon">Próximamente</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="links">
+    <a href="https://deltarune.com" target="_blank" rel="noopener">Sitio oficial</a>
+    <a href="https://undertale.com" target="_blank" rel="noopener">Undertale</a>
+    <a href="https://store.steampowered.com/app/1671210/" target="_blank" rel="noopener">Steam</a>
+  </div>
+  <div class="copy">Página tributo no oficial · DELTARUNE © Toby Fox<br/>Hecho con <span class="heart">♥</span> por un fan</div>
+</footer>
+
+<script>
+  // Subtle blue/white star particles on black bg
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles;
+  function resize(){ w = canvas.width = innerWidth; h = canvas.height = innerHeight; }
+  resize(); addEventListener('resize', resize);
+  const colors = ['255,255,255','61,131,255','0,79,222','177,177,255'];
+  particles = Array.from({length: 90}, () => ({
+    x: Math.random()*w, y: Math.random()*h,
+    vx: (Math.random()-0.5)*0.15, vy: (Math.random()-0.5)*0.15,
+    r: Math.random()*1.8 + 0.3,
+    a: Math.random()*0.6 + 0.2,
+    twinkle: Math.random()*Math.PI*2,
+    c: colors[Math.floor(Math.random()*colors.length)]
+  }));
+  function loop(t){
+    ctx.clearRect(0,0,w,h);
+    for(const p of particles){
+      p.x += p.vx; p.y += p.vy;
+      p.twinkle += 0.03;
+      if(p.x<0) p.x=w; if(p.x>w) p.x=0;
+      if(p.y<0) p.y=h; if(p.y>h) p.y=0;
+      const alpha = p.a * (0.6 + 0.4*Math.sin(p.twinkle));
+      ctx.fillStyle = `rgba(${p.c},${alpha})`;
+      ctx.fillRect(Math.floor(p.x), Math.floor(p.y), Math.ceil(p.r), Math.ceil(p.r));
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // Scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    for(const e of entries){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
